@@ -19,7 +19,6 @@ export const Header = () => {
     { href: '#experience', label: 'Experience' },
     { href: '#skills', label: 'Skills' },
     { href: '#contact', label: 'Contact' },
-    { href: '#chat', label: 'Chat with me' },
   ]
 
   return (
@@ -28,7 +27,7 @@ export const Header = () => {
         <a href="#" className={styles.logo}>
           <span className={styles.logoText}>AR</span>
         </a>
-        <nav className={cn(styles.nav, {[styles.open]: isMobileMenuOpen})}>
+        <nav id="site-navigation" className={cn(styles.nav, {[styles.open]: isMobileMenuOpen})}>
           <ul className={styles.navList}>
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -46,7 +45,10 @@ export const Header = () => {
         <button
           className={cn(styles.mobileMenuBtn, {[styles.open]: isMobileMenuOpen})}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          type="button"
           aria-label="Toggle menu"
+          aria-controls="site-navigation"
+          aria-expanded={isMobileMenuOpen}
         >
           <span></span>
           <span></span>

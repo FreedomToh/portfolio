@@ -1,9 +1,8 @@
 import styles from './baseInfo.module.less'
 import cn from 'classnames'
-import {Button} from "../../../components/Buttons/Button.tsx";
-import {ArrowRight} from "../../../UI/svg/ArrowRight.tsx";
-import {ButtonType} from "../../../components/Buttons/buttonParams.ts";
-import {ArrowDown} from "../../../UI/svg/ArrowDown.tsx";
+import {Button} from "@/components/Buttons/Button.tsx";
+import {ArrowRight} from "@/UI/svg/ArrowRight.tsx";
+import {ButtonType} from "@/components/Buttons/buttonParams.ts";
 
 export const BaseInfo = () => {
   return (

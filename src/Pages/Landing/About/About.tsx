@@ -1,7 +1,7 @@
 import styles from "./about.module.less"
-import { StackImg } from "../../../UI/svg/StackImg.tsx";
-import { DisplayImg } from "../../../UI/svg/DisplayImg.tsx";
-import { BoxImg } from "../../../UI/svg/BoxImg.tsx";
+import { StackImg } from "@/UI/svg/StackImg.tsx";
+import { DisplayImg } from "@/UI/svg/DisplayImg.tsx";
+import { BoxImg } from "@/UI/svg/BoxImg.tsx";
 import cn from "classnames";
 
 export const About = () => {

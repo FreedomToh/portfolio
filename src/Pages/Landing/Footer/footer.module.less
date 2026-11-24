@@ -2,7 +2,7 @@
 
 :local {
   .footer {
-    padding: var(--spacing-2xl) 0;
+    //padding: var(--spacing-1xl) 0 0 0;
     background: var(--color-bg-secondary);
     border-top: 1px solid var(--color-border);
   }
@@ -13,7 +13,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--spacing-xl);
-    padding-bottom: var(--spacing-xl);
+    padding: var(--spacing-xl);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -78,7 +78,7 @@
   }
 
   .footerBottom {
-    padding-top: var(--spacing-xl);
+    padding-top: var(--spacing-lg);
     text-align: center;
   }
 
@@ -87,11 +87,16 @@
     color: var(--color-text-muted);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     .footerContent {
       flex-direction: column;
       text-align: center;
+      justify-content: center;
     }
+  }
+
+  @media (max-width: 768px) {
+
 
     .footerBrand {
       flex-direction: column;

@@ -1,7 +1,7 @@
-import { TelegramIco } from '../../../UI/svg/TelegramIco'
+import { TelegramIco } from '@/UI/svg/TelegramIco'
 import styles from './footer.module.less'
-import { LinkedInIco } from '../../../UI/svg/LinkedInIco'
-import { EmailIcon } from '../../../UI/svg/EmailIcon'
+import { LinkedInIco } from '@/UI/svg/LinkedInIco'
+import { EmailIcon } from '@/UI/svg/EmailIcon'
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear()
@@ -40,7 +40,7 @@ export const Footer = () => {
               <LinkedInIco />
             </a>
             <a
-              href="mailto:freedom.toh3@gmail.com"
+              href="mailto:rodin.anton.fullstack@gmail.com"
               aria-label="Email"
             >
               <EmailIcon />

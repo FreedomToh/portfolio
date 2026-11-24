@@ -1,10 +1,9 @@
 import type {JSX} from "react";
 import styles from './contacts.module.less'
-import { LinkArrowIco } from "../../../UI/svg/LinkArrowIco";
-import { EmailIcon } from "../../../UI/svg/EmailIcon";
-import { TelegramIco } from "../../../UI/svg/TelegramIco";
-import { LinkedInIco } from "../../../UI/svg/LinkedInIco";
-import { PhoneIco } from "../../../UI/svg/PhoneIco";
+import { LinkArrowIco } from "@/UI/svg/LinkArrowIco";
+import { EmailIcon } from "@/UI/svg/EmailIcon";
+import { TelegramIco } from "@/UI/svg/TelegramIco";
+import { LinkedInIco } from "@/UI/svg/LinkedInIco";
 
 interface ContactLink {
   icon: JSX.Element
@@ -17,8 +16,8 @@ const contactLinks: ContactLink[] = [
   {
     icon: <EmailIcon />,
     label: 'Email',
-    value: 'freedom.toh3@gmail.com',
-    href: 'mailto:freedom.toh3@gmail.com',
+    value: 'rodin.anton.fullstack@gmail.com',
+    href: 'mailto:rodin.anton.fullstack@gmail.com',
   },
   {
     icon: <TelegramIco />,
@@ -32,12 +31,6 @@ const contactLinks: ContactLink[] = [
     value: 'Anton Rodin',
     href: 'https://www.linkedin.com/in/anton-rodin-46451725b/',
   },
-  {
-    icon: <TelegramIco />,
-    label: "Chat with me",
-    value: "Start chating",
-    href: "#chat"
-  }
 ]
 
 export const Contact = () => {

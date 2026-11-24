@@ -1,10 +1,10 @@
 import type {JSX} from "react";
-import { ServerIco } from '../../../UI/svg/ServerIco.tsx'
-import { MonitorIco } from '../../../UI/svg/MonitorIco.tsx'
-import { DatabaseIco } from '../../../UI/svg/DatabaseIco.tsx'
-import { CloudIco } from '../../../UI/svg/CoudIco.tsx'
-import { StackImg } from '../../../UI/svg/StackImg.tsx';
-import { ToolsIco } from '../../../UI/svg/ToolsIco.tsx';
+import { ServerIco } from '@/UI/svg/ServerIco.tsx'
+import { MonitorIco } from '@/UI/svg/MonitorIco.tsx'
+import { DatabaseIco } from '@/UI/svg/DatabaseIco.tsx'
+import { CloudIco } from '@/UI/svg/CoudIco.tsx'
+import { StackImg } from '@/UI/svg/StackImg.tsx';
+import { ToolsIco } from '@/UI/svg/ToolsIco.tsx';
 import styles from './skills.module.less'
 
 
