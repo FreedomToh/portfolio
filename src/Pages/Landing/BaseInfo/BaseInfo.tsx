@@ -62,13 +62,6 @@ export const BaseInfo = () => {
           </div>
         </div>
       </div>
-
-      <div className={styles.scrollIndicator}>
-        <span>Scroll to explore</span>
-        <div className={styles.scrollArrow}>
-          <ArrowDown />
-        </div>
-      </div>
     </section>
   )
 }

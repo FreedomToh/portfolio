@@ -69,7 +69,7 @@ export const About = () => {
           <div className={styles.rootImage}>
             <div className={styles.imageWrapper}>
               <div className={styles.imagePlaceholder}>
-                <span className={styles.initials}>AR</span>
+                <img className={styles.coverPhoto} src={`${import.meta.env.BASE_URL}cover-photo.jpg`} alt="Anton Rodin" />
               </div>
               <div className={styles.imageDecoration}></div>
             </div>
@@ -81,6 +81,8 @@ export const About = () => {
               <div className={cn(styles.techFloat, styles.techPostgres)}>PostgreSQL</div>
               <div className={cn(styles.techFloat, styles.techFastApi)}>FastAPi</div>
               <div className={cn(styles.techFloat, styles.techDjango)}>Django</div>
+              <div className={cn(styles.techFloat, styles.techAI)}>AI</div>
+              <div className={cn(styles.techFloat, styles.techMCP)}>MCP</div>
             </div>
           </div>
         </div>

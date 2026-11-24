@@ -30,7 +30,7 @@ const jobs: Job[] = [
         ],
     },
     {
-        title: 'Full-stack Engineer',
+        title: 'Senior Full-stack Engineer',
         company: 'Honki-mode Co., Ltd.',
         period: 'May 2024 – May 2026',
         description: [
