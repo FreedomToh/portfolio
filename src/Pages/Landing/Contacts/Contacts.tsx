@@ -4,6 +4,7 @@ import { LinkArrowIco } from "@/UI/svg/LinkArrowIco";
 import { EmailIcon } from "@/UI/svg/EmailIcon";
 import { TelegramIco } from "@/UI/svg/TelegramIco";
 import { LinkedInIco } from "@/UI/svg/LinkedInIco";
+import {ChatWithMe} from "@/Pages/Landing/Contacts/ChatWithMe/ChatWithMe.tsx";
 
 interface ContactLink {
   icon: JSX.Element
@@ -33,7 +34,7 @@ const contactLinks: ContactLink[] = [
   },
 ]
 
-export const Contact = () => {
+export const Contacts = () => {
   return (
     <section id="contact" className={styles.contact}>
       <div className={styles.container}>
@@ -73,27 +74,7 @@ export const Contact = () => {
               ))}
             </div>
           </div>
-
-          <div className={styles.contactVisual}>
-            <div className={styles.contactCard}>
-              <div className={styles.contactCardHeader}>
-                <div className={styles.contactAvatar}>AR</div>
-                <div className={styles.contactCardInfo}>
-                  <h3>Anton Rodin</h3>
-                  <p>Full-stack Engineer</p>
-                </div>
-              </div>
-              <div className={styles.contactCardStatus}>
-                <span className={styles.statusDot}></span>
-                Available for hire
-              </div>
-              <div className={styles.contactCardTags}>
-                <span>Python</span>
-                <span>React</span>
-                <span>AWS</span>
-              </div>
-            </div>
-          </div>
+          <ChatWithMe />
         </div>
       </div>
     </section>

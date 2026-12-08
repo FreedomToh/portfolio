@@ -1,0 +1,114 @@
+.card {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  p, h3 { margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  h3 { font-size: 1.1rem; }
+  p { color: var(--color-text-secondary); font-size: .8rem; }
+}
+
+.avatar { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
+.history {
+  flex: 1 1 0;
+  min-height: 0;
+  contain: size;
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.welcome, .message {
+  flex: none;
+  max-width: 88%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-lg);
+  overflow-wrap: anywhere;
+}
+.welcome { align-self: flex-start; background: var(--color-surface); border-bottom-left-radius: 4px; }
+.message {
+  align-self: flex-end;
+  color: white;
+  background: var(--color-primary-dark);
+  border-bottom-right-radius: 4px;
+  time { display: block; margin-top: 4px; text-align: right; font-size: .72rem; }
+}
+.file { display: flex; align-items: center; gap: 6px; svg { flex-shrink: 0; } }
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  padding: 0 var(--spacing-md) var(--spacing-md);
+  button {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-primary-light);
+    &:hover { border-color: currentColor; }
+  }
+}
+.composer {
+  padding: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 0;
+    border-radius: var(--radius-md);
+    &:hover:enabled { background: var(--color-bg-secondary); color: var(--color-text); }
+  }
+  .send { background: var(--color-primary-dark); color: white; }
+}
+.row, .attachment { display: flex; align-items: center; gap: 4px; }
+.row input:not([hidden]) {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+}
+.attachment {
+  color: var(--color-text-secondary);
+  padding-left: var(--spacing-sm);
+  span { overflow-wrap: anywhere; min-width: 0; }
+}
+
+@media (max-width: 968px) {
+  .card {
+    height: clamp(20rem, 65dvh, 34rem);
+  }
+
+  .composer button {
+    width: 44px;
+    height: 44px;
+  }
+}

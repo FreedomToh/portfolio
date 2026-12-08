@@ -71,7 +71,7 @@ export const About = () => {
               <div className={styles.imagePlaceholder}>
                 <img className={styles.coverPhoto} src={`${import.meta.env.BASE_URL}cover-photo.jpg`} alt="Anton Rodin" />
               </div>
-              <div className={styles.imageDecoration}></div>
+              <div className={styles.imageDecoration}/>
             </div>
 
             <div className={styles.techFloatGroup}>
