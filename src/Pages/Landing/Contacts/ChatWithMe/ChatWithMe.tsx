@@ -1,101 +1,195 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { ArrowRight } from "@/UI/svg/ArrowRight"
-import { MicrophoneIco } from "@/UI/svg/MicrophoneIco"
-import { PaperclipIco } from "@/UI/svg/PaperclipIco"
+import { ChatApiError, historyKey, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
 import styles from "./chatwithme.module.less"
-
-interface Message {
-    text: string
-    attachment?: string
-    time: Date
-}
 
 const starters = [
     ["Discuss a project", "Hi Anton, I'd like to discuss a project."],
     ["Talk about a role", "Hi Anton, I'd like to talk about an open role."],
 ]
 
-export const ChatWithMe = () => {
+function LiveChat() {
     const [draft, setDraft] = useState("")
-    const [attachment, setAttachment] = useState("")
-    const [messages, setMessages] = useState<Message[]>([])
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [sendError, setSendError] = useState("")
+    const [rateLimitedUntil, setRateLimitedUntil] = useState(0)
+    const requestId = useRef<string | undefined>(undefined)
     const field = useRef<HTMLInputElement>(null)
-    const picker = useRef<HTMLInputElement>(null)
-    const history = useRef<HTMLDivElement>(null)
-    const heading = useId()
-    const canSend = Boolean(draft.trim() || attachment)
+    const log = useRef<HTMLDivElement>(null)
+
+    const queryClient = useQueryClient()
+    const historyQuery = useQuery({
+        queryKey: historyKey,
+        queryFn: ({ signal }) => readHistory(queryClient.getQueryData<HistoryEntry[]>(historyKey), signal),
+        refetchInterval: 2000,
+        refetchIntervalInBackground: false,
+        retry: false,
+    })
+    const messages = historyQuery.data
+    const isNewChat = messages?.length === 0
+    const lastId = messages?.at(-1)?.id
+
+    const submission = useMutation({
+        mutationFn: submitMessage,
+        retry: false,
+        networkMode: "always",
+        onSuccess: async () => {
+            requestId.current = undefined
+            setDraft("")
+            // The receipt isn't a history cursor: other messages might precede it.
+            await queryClient.invalidateQueries({ queryKey: historyKey })
+        },
+        onError: async error => {
+            if (!(error instanceof ChatApiError)) {
+                setSendError("Could not confirm that your message was accepted. Check your connection and try again.")
+                return
+            }
+            switch (error.status) {
+                case 403:
+                    setSendError(error.code === "captcha_required"
+                        ? "Verification is required to send this message, but isn't available in this chat yet. Please try again later."
+                        : "This message can't be sent right now.")
+                    break
+                case 404:
+                case 409:
+                case 428:
+                    setSendError(error.code === "request_id_conflict"
+                        ? "This send attempt conflicts with an earlier message. Edit your message before trying again."
+                        : "The chat changed before your message could be sent. Check the conversation and try again.")
+                    await queryClient.invalidateQueries({ queryKey: historyKey })
+                    break
+                case 422:
+                    setSendError(error.validation || "Check your name, email, and message and try again.")
+                    break
+                case 429:
+                    setRateLimitedUntil(Date.now() + error.retryAfter * 1000)
+                    break
+                case 503:
+                    setSendError("Chat is temporarily unavailable. Try sending again in a moment.")
+                    break
+                default:
+                    setSendError("Could not send your message. Please try again.")
+            }
+        },
+    })
+
+    const canSend = historyQuery.isSuccess && !submission.isPending && !rateLimitedUntil && Boolean(draft.trim())
 
     useEffect(() => {
-        if (history.current) history.current.scrollTop = history.current.scrollHeight
-    }, [messages])
+        if (log.current) log.current.scrollTop = log.current.scrollHeight
+    }, [lastId])
 
-    const send = (event: FormEvent)=> {
+    useEffect(() => {
+        if (!rateLimitedUntil) return
+        const timer = window.setTimeout(() => setRateLimitedUntil(0), Math.max(0, rateLimitedUntil - Date.now()))
+        return () => window.clearTimeout(timer)
+    }, [rateLimitedUntil])
+
+    function changeDraft(text: string) {
+        if (text === draft) return
+        requestId.current = undefined
+        setDraft(text)
+        setSendError("")
+    }
+
+    function send(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (!canSend) return
-        const message = { text: draft.trim(), attachment, time: new Date() }
-        setMessages(previous => [...previous, message])
-        setDraft("")
-        setAttachment("")
-        field.current?.focus()
+        const visitorName = name.trim()
+        if (isNewChat && !visitorName) {
+            setSendError("Please enter your name.")
+            return
+        }
+
+        setSendError("")
+        requestId.current ??= crypto.randomUUID()
+        const message = { text: draft.trim(), request_id: requestId.current }
+        submission.mutate(isNewChat
+            ? { kind: "start", body: { ...message, name: visitorName, email: email.trim() || undefined } }
+            : { kind: "append", body: message })
     }
 
     return (
-        <section className={styles.card} aria-labelledby={heading}>
+        <>
+            <div className={styles.history} ref={log} role="log" aria-label="Conversation">
+                {isNewChat && <div className={styles.welcome}>Hi! What would you like to discuss?</div>}
+                {messages?.map(message => {
+                    const owner = message.direction === "owner"
+                    return (
+                        <div key={message.id} className={`${styles.message} ${owner ? styles.owner : styles.visitor}`}>
+                            <span className={styles.messageMeta}>{owner ? "Anton" : "You"}</span>
+                            <p>{message.text}</p>
+                            {message.status && <span className={styles.messageMeta}>
+                                {message.status === "pending" ? "Pending" : "Delivered"}
+                            </span>}
+                        </div>
+                    )
+                })}
+            </div>
+            {historyQuery.isPending && <p className={styles.notice} role="status">Loading conversation…</p>}
+            {historyQuery.isError &&
+                <div className={styles.notice}>
+                    <p role="status">{messages ? "Could not refresh the conversation." : "Could not load the conversation."}</p>
+                    <button type="button" disabled={historyQuery.isFetching || submission.isPending}
+                            onClick={() => void historyQuery.refetch()}>Retry</button>
+                </div>
+            }
+            {isNewChat &&
+                <div className={styles.starters}>
+                    {starters.map(([label, text]) =>
+                        <button key={label} type="button" disabled={submission.isPending} onClick={() => {
+                            changeDraft(text)
+                            field.current?.focus()
+                        }}>
+                            {label}
+                        </button>
+                    )}
+                </div>
+            }
+            <form className={styles.composer} onSubmit={send}>
+                {isNewChat &&
+                    <div className={styles.contactFields}>
+                        <label>
+                            Name (required)
+                            <input autoComplete="name" required maxLength={100} value={name} readOnly={submission.isPending}
+                                   onChange={event => setName(event.target.value)} />
+                        </label>
+                        <label>
+                            Email (optional)
+                            <input type="email" autoComplete="email" value={email} readOnly={submission.isPending}
+                                   onChange={event => setEmail(event.target.value)} />
+                        </label>
+                    </div>
+                }
+                <div className={styles.row}>
+                    <input ref={field} aria-label="Message" placeholder="Write a message…" maxLength={3200} value={draft}
+                           readOnly={submission.isPending} onChange={event => changeDraft(event.target.value)} />
+                    <button className={styles.send} type="submit" disabled={!canSend} aria-label="Send message"><ArrowRight /></button>
+                </div>
+                {submission.isPending && <p className={styles.feedback} role="status">Sending message…</p>}
+                {rateLimitedUntil > 0 &&
+                    <p className={styles.feedback} role="alert">Too many messages. Please wait before trying again.</p>
+                }
+                {sendError && <p className={styles.feedback} role="alert">{sendError}</p>}
+            </form>
+        </>
+    )
+}
+
+export const ChatWithMe = () => {
+    const heading = useId()
+    return (
+        <section className={`${styles.card} ${import.meta.env.DEV ? styles.live : ""}`} aria-labelledby={heading}>
             <header className={styles.header}>
                 <img className={styles.avatar} src={`${import.meta.env.BASE_URL}avatar.jpg`} alt="" />
                 <div>
                     <h3 id={heading}>Chat with Anton</h3>
-                    <p>Local preview · Messages stay on this page</p>
+                    {import.meta.env.DEV && <p>Local development chat</p>}
                 </div>
             </header>
-            <div className={styles.history} ref={history} role="log" aria-label="Conversation">
-                <div className={styles.welcome}>Hi! What would you like to discuss?</div>
-                {messages.map((message, index) => (
-                    <div key={index} className={styles.message}>
-                        {message.text && <p>{message.text}</p>}
-                        {message.attachment && <span className={styles.file}><PaperclipIco stroke="currentColor" />{message.attachment}</span>}
-                        <time dateTime={message.time.toISOString()}>{message.time.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</time>
-                    </div>
-                ))}
-            </div>
-            {!messages.length &&
-                <div className={styles.starters}>
-                    {starters.map(([label, text]) =>
-                        <button key={label} type="button" onClick={
-                            () => {
-                                setDraft(text)
-                                field.current?.focus()
-                            }
-                        }>
-                            {label}
-                        </button>)
-                    }
-                </div>
-            }
-            <form onSubmit={send} className={styles.composer}>
-                {attachment &&
-                    <div className={styles.attachment}>
-                        <span>{attachment}</span>
-                        <button type="button" aria-label="Remove attachment"
-                                onClick={() => setAttachment("")}>×</button>
-                    </div>
-                }
-                <div className={styles.row}>
-                    <button type="button" disabled aria-label="Voice messages unavailable in preview"
-                            title="Voice messages unavailable in preview">
-                        <MicrophoneIco stroke="currentColor" />
-                    </button>
-                    <input ref={field} aria-label="Message" placeholder="Write a message…" value={draft}
-                           onChange={event => setDraft(event.target.value)} />
-                    <input hidden type="file" ref={picker} onChange={event => {
-                        const file = event.target.files?.[0]
-                        if (file) setAttachment(file.name)
-                        event.target.value = ""
-                    }} />
-                    <button type="button" aria-label="Attach a file" title="Attach a file" onClick={() => picker.current?.click()}><PaperclipIco stroke="currentColor" /></button>
-                    <button className={styles.send} type="submit" disabled={!canSend} aria-label="Send message"><ArrowRight /></button>
-                </div>
-            </form>
+            {import.meta.env.DEV ? <LiveChat /> : <p className={styles.notice}>Chat is unavailable on this site.</p>}
         </section>
     )
 }

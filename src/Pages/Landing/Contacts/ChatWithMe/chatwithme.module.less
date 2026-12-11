@@ -29,7 +29,7 @@
 .avatar { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
 .history {
   flex: 1 1 0;
-  min-height: 0;
+  min-height: 6rem;
   contain: size;
   padding: var(--spacing-lg);
   overflow-y: auto;
@@ -45,15 +45,36 @@
   border-radius: var(--radius-lg);
   overflow-wrap: anywhere;
 }
-.welcome { align-self: flex-start; background: var(--color-surface); border-bottom-left-radius: 4px; }
 .message {
+  p { white-space: pre-wrap; }
+}
+.welcome, .owner {
+  align-self: flex-start;
+  background: var(--color-surface);
+  border-bottom-left-radius: 4px;
+}
+.visitor {
   align-self: flex-end;
   color: white;
   background: var(--color-primary-dark);
   border-bottom-right-radius: 4px;
-  time { display: block; margin-top: 4px; text-align: right; font-size: .72rem; }
 }
-.file { display: flex; align-items: center; gap: 6px; svg { flex-shrink: 0; } }
+.messageMeta { display: block; font-size: .75rem; }
+.visitor .messageMeta { text-align: right; }
+
+.card .notice {
+  padding: var(--spacing-md) var(--spacing-lg);
+  color: var(--color-text-secondary);
+  font-size: .875rem;
+  button {
+    margin-top: var(--spacing-xs);
+    padding: 4px 8px;
+    background: var(--color-surface);
+    color: var(--color-primary-light);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+}
 .starters {
   display: flex;
   flex-wrap: wrap;
@@ -86,25 +107,46 @@
   }
   .send { background: var(--color-primary-dark); color: white; }
 }
-.row, .attachment { display: flex; align-items: center; gap: 4px; }
-.row input:not([hidden]) {
-  flex: 1;
+.row { display: flex; align-items: center; gap: 4px; }
+.row input, .contactFields input {
   min-width: 0;
   padding: var(--spacing-sm);
-  background: transparent;
-  color: inherit;
+  color: var(--color-text);
   font: inherit;
+}
+.row input {
+  flex: 1;
+  background: transparent;
   border: 0;
 }
-.attachment {
+
+.contactFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  font-size: .875rem;
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--color-text-secondary);
+  }
+  input {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+}
+.card .feedback {
+  padding: var(--spacing-sm);
+  font-size: .875rem;
   color: var(--color-text-secondary);
-  padding-left: var(--spacing-sm);
-  span { overflow-wrap: anywhere; min-width: 0; }
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 968px) {
-  .card {
-    height: clamp(20rem, 65dvh, 34rem);
+  .live {
+    min-height: clamp(22rem, 65dvh, 34rem);
   }
 
   .composer button {
