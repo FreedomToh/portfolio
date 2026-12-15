@@ -1,156 +1,147 @@
 .card {
-  min-width: 0;
-  align-self: stretch;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--color-bg-secondary);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 0;
 
-  p, h3 { margin: 0; }
-  button { font: inherit; cursor: pointer; }
-  button:disabled { cursor: default; opacity: .45; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+  button {
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--bento-control-line);
+    border-radius: var(--bento-button-radius);
+    background: var(--bento-surface);
+    color: var(--bento-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; opacity: .5; }
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-  h3 { font-size: 1.1rem; }
-  p { color: var(--color-text-secondary); font-size: .8rem; }
+  gap: 12px;
+  padding: var(--bento-pad);
+  border-radius: calc(var(--bento-radius) - 1px) calc(var(--bento-radius) - 1px) 0 0;
+  background: var(--bento-inset);
+  p { font-size: .875rem; }
 }
 
-.avatar { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
+.avatar { flex: none; width: 44px; height: 44px; }
+.live { flex: 1; }
+.surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.surface[data-fullscreen="true"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bento-surface);
+
+  .header, .composer { border-radius: 0; }
+}
+.header .fullScreenToggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  margin-inline-start: auto;
+}
 .history {
   flex: 1 1 0;
-  min-height: 6rem;
+  min-height: 8rem;
   contain: size;
-  padding: var(--spacing-lg);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 8px;
+  padding: var(--bento-pad);
 }
 
 .welcome, .message {
   flex: none;
   max-width: 88%;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-lg);
+  padding: 8px 12px;
+  border: 1px solid var(--bento-line);
+  border-radius: var(--bento-field-radius);
   overflow-wrap: anywhere;
 }
-.message {
-  p { white-space: pre-wrap; }
-}
+.message p { white-space: pre-wrap; color: inherit; }
 .welcome, .owner {
   align-self: flex-start;
-  background: var(--color-surface);
+  background: var(--bento-inset);
   border-bottom-left-radius: 4px;
 }
 .visitor {
   align-self: flex-end;
-  color: white;
-  background: var(--color-primary-dark);
+  border-color: var(--bento-control-line);
   border-bottom-right-radius: 4px;
 }
-.messageMeta { display: block; font-size: .75rem; }
+.messageMeta {
+  display: block;
+  color: var(--bento-text-muted);
+  font: .75rem/1.4 var(--bento-mono);
+}
 .visitor .messageMeta { text-align: right; }
 
-.card .notice {
-  padding: var(--spacing-md) var(--spacing-lg);
-  color: var(--color-text-secondary);
-  font-size: .875rem;
-  button {
-    margin-top: var(--spacing-xs);
-    padding: 4px 8px;
-    background: var(--color-surface);
-    color: var(--color-primary-light);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-}
+.notice { padding: var(--bento-pad); color: var(--bento-text-secondary); }
+.notice button { margin-top: 8px; }
 .starters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm);
-  padding: 0 var(--spacing-md) var(--spacing-md);
-  button {
-    padding: 6px 12px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    background: transparent;
-    color: var(--color-primary-light);
-    &:hover { border-color: currentColor; }
-  }
+  gap: 8px;
+  padding: 0 var(--bento-pad) 12px;
 }
 .composer {
-  padding: var(--spacing-sm);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-  button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: var(--bento-pad);
+  border-top: 1px solid var(--bento-line);
+  border-radius: 0 0 calc(var(--bento-radius) - 1px) calc(var(--bento-radius) - 1px);
+  background: var(--bento-inset);
+  input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--bento-control-line);
+    border-radius: var(--bento-field-radius);
+    background: var(--bento-bg);
+    color: var(--bento-text);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    &::placeholder { color: var(--bento-text-muted); }
+  }
+  .send {
     display: grid;
     place-items: center;
     flex: none;
-    width: 36px;
-    height: 36px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    border: 0;
-    border-radius: var(--radius-md);
-    &:hover:enabled { background: var(--color-bg-secondary); color: var(--color-text); }
+    width: 44px;
+    padding: 0;
   }
-  .send { background: var(--color-primary-dark); color: white; }
 }
-.row { display: flex; align-items: center; gap: 4px; }
-.row input, .contactFields input {
-  min-width: 0;
-  padding: var(--spacing-sm);
-  color: var(--color-text);
-  font: inherit;
-}
-.row input {
-  flex: 1;
-  background: transparent;
-  border: 0;
-}
+.row { display: flex; align-items: center; gap: 8px; }
+.row input { flex: 1; }
 
 .contactFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm);
-  font-size: .875rem;
+  gap: 8px;
   label {
     display: grid;
     gap: 4px;
-    color: var(--color-text-secondary);
-  }
-  input {
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    color: var(--bento-text-secondary);
+    font-size: .875rem;
   }
 }
-.card .feedback {
-  padding: var(--spacing-sm);
-  font-size: .875rem;
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
+.feedback { font-size: .875rem; }
+.feedback[role="alert"] { color: var(--bento-error); }
+
+@media (max-width: 1023px) {
+  .live { min-height: clamp(22rem, 65dvh, 34rem); }
 }
-
-@media (max-width: 968px) {
-  .live {
-    min-height: clamp(22rem, 65dvh, 34rem);
-  }
-
-  .composer button {
-    width: 44px;
-    height: 44px;
-  }
+@media (max-width: 639px) {
+  .contactFields { grid-template-columns: minmax(0, 1fr); }
 }
