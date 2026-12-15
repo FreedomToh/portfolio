@@ -13,6 +13,8 @@ const starters = [
     ["Talk about a role", "Hi Anton, I'd like to talk about an open role."],
 ]
 
+const REFETCH_INTERVAL = 2000;
+
 function LiveChat() {
     const [draft, setDraft] = useState("")
     const [name, setName] = useState("")
@@ -22,15 +24,18 @@ function LiveChat() {
     const requestId = useRef<string | undefined>(undefined)
     const field = useRef<HTMLInputElement>(null)
     const log = useRef<HTMLDivElement>(null)
+    const [refetchInterval, setRefetchInterval] = useState<number>(REFETCH_INTERVAL)
 
     const queryClient = useQueryClient()
     const historyQuery = useQuery({
         queryKey: historyKey,
         queryFn: ({ signal }) => readHistory(queryClient.getQueryData<HistoryEntry[]>(historyKey), signal),
-        refetchInterval: 2000,
+        refetchInterval: refetchInterval,
         refetchIntervalInBackground: false,
         retry: false,
     })
+    useEffect(() => setRefetchInterval(historyQuery.isError ? 0 : REFETCH_INTERVAL), [historyQuery.isError])
+
     const messages = historyQuery.data
     const isNewChat = messages?.length === 0
     const lastId = messages?.at(-1)?.id
@@ -135,7 +140,7 @@ function LiveChat() {
             {historyQuery.isPending && <p className={styles.notice} role="status">Loading conversation…</p>}
             {historyQuery.isError &&
                 <div className={styles.notice}>
-                    <p role="status">{messages ? "Could not refresh the conversation." : "Could not load the conversation."}</p>
+                    <p role="status">{"Service under construction"}</p>
                     <button type="button" disabled={historyQuery.isFetching || submission.isPending}
                             onClick={() => void historyQuery.refetch()}>Retry</button>
                 </div>
@@ -168,8 +173,9 @@ function LiveChat() {
                     </div>
                 }
                 <div className={styles.row}>
-                    <input ref={field} aria-label="Message" placeholder="Write a message…" maxLength={3200} value={draft}
-                           readOnly={submission.isPending} onChange={event => changeDraft(event.target.value)} />
+                    <input ref={field} aria-label="Message" placeholder="Write a message…" maxLength={3200}
+                          value={draft} disabled={historyQuery.isError} readOnly={submission.isPending}
+                          onChange={event => changeDraft(event.target.value)} />
                     <button className={styles.send} type="submit" disabled={!canSend} aria-label="Send message"><ArrowRight /></button>
                 </div>
                 {submission.isPending && <p className={styles.feedback} role="status">Sending message…</p>}
