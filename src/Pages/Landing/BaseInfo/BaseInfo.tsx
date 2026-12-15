@@ -1,66 +1,42 @@
-import styles from './baseInfo.module.less'
-import cn from 'classnames'
-import {Button} from "@/components/Buttons/Button.tsx";
-import {ArrowRight} from "@/UI/svg/ArrowRight.tsx";
-import {ButtonType} from "@/components/Buttons/buttonParams.ts";
+import { Badge } from '@particle-academy/react-fancy/badge'
+import { Button } from '@particle-academy/react-fancy/button'
+import { ArrowRight } from '@/UI/svg/ArrowRight'
+import { BentoCard } from '../BentoCard'
 
 export const BaseInfo = () => {
   return (
-    <section className={styles.root}>
-      <div className={styles.rootBackground}>
-        <div className={cn(styles.gradientOrb, styles.orb1)}></div>
-        <div className={cn(styles.gradientOrb, styles.orb2)}></div>
-        <div className={styles.greedOverlay}></div>
-      </div>
-
-      <div className={styles.rootContent}>
-        <div className={styles.rootBadge}>
-          <span className={styles.badgeDot}></span>
-          Available for opportunities
-        </div>
-
-        <h1 className={styles.rootTitle}>
-          <span className={styles.greeting}>Hi, I'm</span>
-          <span className={styles.name}>Anton Rodin</span>
-        </h1>
-
-        <p className={styles.rootSubtitle}>
-          <span className={styles.role}>Full-stack Engineer</span>
-          <span className={styles.divider}>|</span>
-          <span className={styles.stack}>Python / React</span>
-          <span className={styles.divider}>|</span>
-          <span className={styles.infra}>AWS / Microservices</span>
-        </p>
-
-        <p className={styles.rootDescription}>
+    <section className="bento-grid hero" aria-labelledby="portfolio-name">
+      <BentoCard className="hero-intro">
+        <p className="eyebrow">Hi, I’m</p>
+        <h1 id="portfolio-name">Anton Rodin</h1>
+        <p className="hero-role">Full-stack Engineer</p>
+        <p className="hero-description">
           Building scalable web applications with 10+ years of experience
           in backend development, microservices architecture, and modern frontend technologies.
         </p>
-
-        <div className={styles.rootActions}>
-          <Button rightIcon={<ArrowRight />} href={"#contact"} >
-            <span>Get in touch</span>
+        <div className="hero-actions">
+          <Button className="bento-button bento-button-primary" color="brand" href="#contact">
+            Get in touch <span aria-hidden="true"><ArrowRight /></span>
           </Button>
-          <Button href={"#experience"} type={ButtonType.secondary}>
-            <span>View my work</span>
+          <Button className="bento-button" href="#experience">
+            View my work
           </Button>
         </div>
-
-        <div className={styles.rootStats}>
-          <div className={styles.stat}>
-            <span className={styles.statNumber}>10+</span>
-            <span className={styles.statLabel}>Years Experience</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statNumber}>4</span>
-            <span className={styles.statLabel}>Companies</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statNumber}>10+</span>
-            <span className={styles.statLabel}>Projects Delivered</span>
-          </div>
-        </div>
-      </div>
+      </BentoCard>
+      <BentoCard className="hero-tile">
+        <p><strong className="metric">10+</strong> <span className="eyebrow">Years Experience</span></p>
+      </BentoCard>
+      <BentoCard className="hero-tile">
+        <p className="eyebrow">Availability</p>
+        <Badge className="bento-badge bento-badge-status" dot>Available for opportunities</Badge>
+      </BentoCard>
+      <BentoCard className="hero-tile">
+        <p><strong className="metric">10+</strong> <span className="eyebrow">Projects Delivered</span></p>
+      </BentoCard>
+      <BentoCard className="hero-tile">
+        <p className="eyebrow">Core stack</p>
+        <p className="hero-stack">Python / React <span>AWS / Microservices</span></p>
+      </BentoCard>
     </section>
   )
 }

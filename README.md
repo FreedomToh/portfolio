@@ -4,8 +4,8 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 ## Local chat
 
-1. Run the `landing-chat` backend on port `8001` with `CHAT_SECURE_COOKIE=false` for local HTTP. See `landing-chat/README.md` for its setup.
-2. Run `bun install` and `bun --bun run dev`. Open the site using `localhost` or `127.0.0.1`; Vite forwards `/api` to `http://127.0.0.1:8001`, so the browser keeps its chat session cookie on the site's origin. If you use npm instead, run `npm ci --legacy-peer-deps` (the existing `vite-aliases` dependency declares an older Vite peer) and `npm run dev`.
+1. Run the `landing-chat` backend on port `8000` with `CHAT_SECURE_COOKIE=false` for local HTTP. See `landing-chat/README.md` for its setup.
+2. Run `bun install` and `bun --bun run dev`. Open the site using `localhost` or `127.0.0.1`; Vite forwards `/api` to `http://127.0.0.1:8000`, so the browser keeps its chat session cookie on the site's origin. If you use npm instead, run `npm ci --legacy-peer-deps` (the existing `vite-aliases` dependency declares an older Vite peer) and `npm run dev`.
 
 Chat is enabled only on the Vite dev server. Production builds, including `vite preview`, show an unavailable notice until production API routing is set up. If the backend requires CAPTCHA, the chat explains that verification is unavailable locally and keeps the draft.
 

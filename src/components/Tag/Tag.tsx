@@ -1,11 +1,11 @@
-import styles from "./tag.module.less"
+import { Badge } from '@particle-academy/react-fancy/badge'
 
-interface Props {
-    name: string
-}
-
-export const Tag = ({name}: Props) => {
-    return (
-        <div className={styles.root}>{name}</div>
-    )
+export function Tags({ names }: { names: string[] }) {
+  return (
+    <ul className="tag-list">
+      {names.map(name => (
+        <li key={name}><Badge className="bento-badge">{name}</Badge></li>
+      ))}
+    </ul>
+  )
 }

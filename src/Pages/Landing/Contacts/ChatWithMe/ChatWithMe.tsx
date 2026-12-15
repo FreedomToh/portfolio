@@ -1,6 +1,10 @@
+import { Avatar } from "@particle-academy/react-fancy/avatar"
+import { useFullScreen } from "@particle-academy/react-fancy/full-screen"
+import { Separator } from "@particle-academy/react-fancy/separator"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowRight } from "@/UI/svg/ArrowRight"
+import { BentoCard } from "../../BentoCard"
 import { ChatApiError, historyKey, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
 import styles from "./chatwithme.module.less"
 
@@ -178,18 +182,57 @@ function LiveChat() {
     )
 }
 
+function ChatHeader({ heading, children }: { heading: string, children?: ReactNode }) {
+    return (
+        <header className={styles.header}>
+            <Avatar className={styles.avatar} src={`${import.meta.env.BASE_URL}avatar.jpg`} alt="" />
+            <div>
+                <h3 id={heading}>Chat with Anton</h3>
+                {import.meta.env.DEV && <p>Local development chat</p>}
+            </div>
+            {children}
+        </header>
+    )
+}
+
+function LiveChatSurface({ heading }: { heading: string }) {
+    const { fullScreen, targetProps, toggleProps } = useFullScreen<HTMLDivElement>({
+        mode: "native",
+        labels: { enter: "Expand chat to full screen", exit: "Exit chat full screen" },
+    })
+
+    return (
+        <div {...targetProps} className={styles.surface} role={fullScreen ? "dialog" : undefined}
+             aria-modal={fullScreen || undefined} aria-labelledby={fullScreen ? heading : undefined}>
+            <ChatHeader heading={heading}>
+                <button {...toggleProps} className={styles.fullScreenToggle}>
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={fullScreen
+                            ? "M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6"
+                            : "M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"} />
+                    </svg>
+                </button>
+            </ChatHeader>
+            <Separator className="bento-separator" />
+            <LiveChat />
+        </div>
+    )
+}
+
 export const ChatWithMe = () => {
     const heading = useId()
     return (
-        <section className={`${styles.card} ${import.meta.env.DEV ? styles.live : ""}`} aria-labelledby={heading}>
-            <header className={styles.header}>
-                <img className={styles.avatar} src={`${import.meta.env.BASE_URL}avatar.jpg`} alt="" />
-                <div>
-                    <h3 id={heading}>Chat with Anton</h3>
-                    {import.meta.env.DEV && <p>Local development chat</p>}
-                </div>
-            </header>
-            {import.meta.env.DEV ? <LiveChat /> : <p className={styles.notice}>Chat is unavailable on this site.</p>}
+        <section className={`chat-tile ${import.meta.env.DEV ? "chat-tile-live" : ""}`} aria-labelledby={heading}>
+            <BentoCard className={`${styles.card} ${import.meta.env.DEV ? styles.live : ""}`}>
+                {import.meta.env.DEV ? <LiveChatSurface heading={heading} /> : (
+                    <>
+                        <ChatHeader heading={heading} />
+                        <Separator className="bento-separator" />
+                        <p className={styles.notice}>Chat is unavailable on this site.</p>
+                    </>
+                )}
+            </BentoCard>
         </section>
     )
 }

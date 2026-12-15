@@ -5,13 +5,12 @@ import { Experience } from './Pages/Landing/Experience/Experience.tsx'
 import { Skills } from './Pages/Landing/Skills/Skills.tsx'
 import { Contacts } from './Pages/Landing/Contacts/Contacts.tsx'
 import { Footer } from './Pages/Landing/Footer/Footer.tsx'
-import './App.css'
 
 function App() {
   return (
-    <div className="app">
+    <div className="app" id="top">
       <Header />
-      <main>
+      <main className="page-shell">
         <BaseInfo />
         <About />
         <Experience />

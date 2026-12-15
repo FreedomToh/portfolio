@@ -1,6 +1,7 @@
-import styles from './experience.module.less'
-import {CheckMarkImg} from "@/UI/svg/CheckMarkImg.tsx";
-import {Tag} from "@/components/Tag/Tag.tsx";
+import { Badge } from '@particle-academy/react-fancy/badge'
+import { Timeline } from '@particle-academy/react-fancy/timeline'
+import { Tags } from '@/components/Tag/Tag'
+import { BentoCard } from '../BentoCard'
 
 interface Job {
     title: string
@@ -88,71 +89,54 @@ const jobs: Job[] = [
     },
 ]
 
-const JobPoint = ({idx, job}: {idx: number, job: Job}) => {
-    return(
-        <div className={styles.timelineItem}>
-            <div className={styles.timelineMarker}>
-                <div className={styles.markerDot}></div>
-                {idx < jobs.length - 1 && <div className={styles.markerLine}></div>}
+const JobPoint = ({ job, current }: { job: Job, current: boolean }) => {
+    return (
+        <article className="job">
+            <div className="job-header">
+                <div>
+                    <h3>{job.title}</h3>
+                    <p className="job-company">{job.company}</p>
+                </div>
+                <p className="job-period">
+                    {job.period}
+                    {current && <Badge className="bento-badge bento-badge-current" color="brand">Current</Badge>}
+                </p>
             </div>
-
-            <div className={styles.timelineContent}>
-                <div className={styles.jobHeader}>
-                    <div className={styles.jobInfo}>
-                        <h3 className={styles.jobTitle}>{job.title}</h3>
-                        <p className={styles.jobCompany}>{job.company}</p>
-                    </div>
-                    <span className={styles.jobPeriod}>{job.period}</span>
-                </div>
-
-                <div className={styles.stack} style={{justifyContent: "space-between"}}>
-                    <div className={styles.jobDescription}>
-                        <ul>
-                            {job.description.map((item, i) => (
-                                <li key={i}>{item}</li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className={styles.jobSkills}>
-                        {job.skills.map((item, i) => (
-                            <Tag name={item} key={i}/>
-                        ))}
-                    </div>
-                </div>
-
-                <div className={styles.jobAchievements}>
-                    <h4>Key Achievements</h4>
-                    <ul>
-                        {job.achievements.map((achievement, i) => (
-                            <li key={i}>
-                                <CheckMarkImg/>
-                                {achievement}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+            <div className="job-details">
+                <ul className="job-list">
+                    {job.description.map(item => <li key={item}>{item}</li>)}
+                </ul>
+                <Tags names={job.skills} />
             </div>
-        </div>
+            <div className="job-achievements">
+                <h4 className="eyebrow">Key Achievements</h4>
+                <ul className="job-list">
+                    {job.achievements.map(item => <li key={item}>{item}</li>)}
+                </ul>
+            </div>
+        </article>
     )
 }
 
 export const Experience = () => {
     return (
-        <section id="experience" className={styles.experience}>
-            <div className={styles.container}>
-                <div className={styles.sectionHeader}>
-                    <span className={styles.sectionTag}>Career Path</span>
-                    <h2 className={styles.sectionTitle}>
-                        Professional Experience
-                    </h2>
+        <section id="experience" aria-labelledby="experience-title" tabIndex={-1}>
+            <BentoCard>
+                <div className="section-heading">
+                    <p className="eyebrow">Career Path</p>
+                    <h2 id="experience-title">Professional Experience</h2>
                 </div>
-
-                <div className={styles.timeline}>
-                    {jobs.map((job, index) => (
-                        <JobPoint key={index} idx={index} job={job} />
-                    ))}
-                </div>
-            </div>
+                <Timeline animated={false} className="career-timeline">
+                    {jobs.map(job => {
+                        const current = job.period.endsWith('Present')
+                        return (
+                            <Timeline.Item key={job.company} color={current ? 'brand' : 'zinc'}>
+                                <JobPoint job={job} current={current} />
+                            </Timeline.Item>
+                        )
+                    })}
+                </Timeline>
+            </BentoCard>
         </section>
     )
 }

@@ -1,82 +1,35 @@
-import type {JSX} from "react";
-import styles from './contacts.module.less'
-import { LinkArrowIco } from "@/UI/svg/LinkArrowIco";
-import { EmailIcon } from "@/UI/svg/EmailIcon";
-import { TelegramIco } from "@/UI/svg/TelegramIco";
-import { LinkedInIco } from "@/UI/svg/LinkedInIco";
-import {ChatWithMe} from "@/Pages/Landing/Contacts/ChatWithMe/ChatWithMe.tsx";
-
-interface ContactLink {
-  icon: JSX.Element
-  label: string
-  value: string
-  href: string
-}
-
-const contactLinks: ContactLink[] = [
-  {
-    icon: <EmailIcon />,
-    label: 'Email',
-    value: 'rodin.anton.fullstack@gmail.com',
-    href: 'mailto:rodin.anton.fullstack@gmail.com',
-  },
-  {
-    icon: <TelegramIco />,
-    label: 'Telegram',
-    value: '@AntonRodin1',
-    href: 'https://t.me/AntonRodin1',
-  },
-  {
-    icon: <LinkedInIco />,
-    label: 'LinkedIn',
-    value: 'Anton Rodin',
-    href: 'https://www.linkedin.com/in/anton-rodin-46451725b/',
-  },
-]
+import { LinkArrowIco } from '@/UI/svg/LinkArrowIco'
+import { BentoCard } from '../BentoCard'
+import { contactLinks } from '../links'
+import { ChatWithMe } from './ChatWithMe/ChatWithMe'
 
 export const Contacts = () => {
   return (
-    <section id="contact" className={styles.contact}>
-      <div className={styles.container}>
-        <div className={styles.contactWrapper}>
-          <div className={styles.contactInfo}>
-            <div className={styles.sectionHeader}>
-              <span className={styles.sectionTag}>Get in Touch</span>
-              <h2 className={styles.sectionTitle}>
-                Let's Work Together
-              </h2>
-            </div>
-
-            <p className={styles.contactDescription}>
-              I'm currently available for freelance work and full-time positions.
-              If you have a project that needs development or you're looking
-              for a dedicated full-stack engineer, let's connect!
-            </p>
-
-            <div className={styles.contactLinks}>
-              {contactLinks.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.href}
-                  className={styles.contactLink}
-                  target={link.href.startsWith('http') ? '_blank' : undefined}
-                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  <div className={styles.contactLinkIcon}>
-                    {link.icon}
-                  </div>
-                  <div className={styles.contactLinkContent}>
-                    <span className={styles.contactLinkLabel}>{link.label}</span>
-                    <span className={styles.contactLinkValue}>{link.value}</span>
-                  </div>
-                  <LinkArrowIco styles={styles.contactLinkArrow} />
-                </a>
-              ))}
-            </div>
-          </div>
-          <ChatWithMe />
+    <section id="contact" className="bento-grid contacts-grid" aria-labelledby="contact-title" tabIndex={-1}>
+      <BentoCard className="contact-info">
+        <div className="section-heading">
+          <p className="eyebrow">Get in Touch</p>
+          <h2 id="contact-title">Let's Work Together</h2>
         </div>
-      </div>
+        <p>
+          I'm currently available for freelance work and full-time positions.
+          If you have a project that needs development or you're looking
+          for a dedicated full-stack engineer, let's connect!
+        </p>
+        <ul className="contact-links">
+          {contactLinks.map(({ icon: Icon, label, value, href, external }) => (
+            <li key={label}>
+              <a href={href} className="contact-link"
+                 target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                <span className="tile-icon" aria-hidden="true"><Icon /></span>
+                <span className="contact-value"><strong>{label}</strong>{value}</span>
+                <span aria-hidden="true"><LinkArrowIco styles="contact-arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </BentoCard>
+      <ChatWithMe />
     </section>
   )
 }
