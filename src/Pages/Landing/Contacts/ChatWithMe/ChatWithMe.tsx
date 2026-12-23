@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowRight } from "@/UI/svg/ArrowRight"
 import { BentoCard } from "../../BentoCard"
-import { ChatApiError, historyKey, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
+import { ChatApiError, historyKey, isChatAvailable, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
 import styles from "./chatwithme.module.less"
 import cn from "classnames"
 
@@ -222,7 +222,7 @@ function LiveChatSurface({ heading }: { heading: string }) {
                 </button>
             </ChatHeader>
             <Separator className="bento-separator" />
-            <LiveChat />
+            {isChatAvailable ? <LiveChat /> : <p className={styles.notice}>Chat is unavailable on this site.</p>}
         </div>
     )
 }
