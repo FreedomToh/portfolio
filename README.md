@@ -7,9 +7,21 @@ This template provides a minimal setup to get React working in Vite with HMR and
 1. Run the `landing-chat` backend on port `8000` with `CHAT_SECURE_COOKIE=false` for local HTTP. See `landing-chat/README.md` for its setup.
 2. Run `bun install` and `bun --bun run dev`. Open the site using `localhost` or `127.0.0.1`; Vite forwards `/api` to `http://127.0.0.1:8000`, so the browser keeps its chat session cookie on the site's origin. If you use npm instead, run `npm ci --legacy-peer-deps` (the existing `vite-aliases` dependency declares an older Vite peer) and `npm run dev`.
 
-Chat is enabled only on the Vite dev server. Production builds, including `vite preview`, show an unavailable notice until production API routing is set up. If the backend requires CAPTCHA, the chat explains that verification is unavailable locally and keeps the draft.
+If the backend requires CAPTCHA, the chat explains that verification is unavailable and keeps the draft.
 
 After a backend contract change, run `bun --bun run generate:chat-api` (or `npm run generate:chat-api`) with the backend running and commit the updated generated types. Regular builds do not need a running backend.
+
+## Production chat
+
+Set `VITE_CHAT_API_ENDPOINT` at build time to the API origin, without `/api`:
+
+```sh
+VITE_CHAT_API_ENDPOINT=https://api.rodin-anton.in bun --bun run build
+```
+
+Set the same variable in the deployment environment for `deploy:prod`, or put it in `.env.prod` (the Vite mode used by that script). This is a public setting embedded in the build, not a secret. If it is missing or invalid, the production build disables chat. A preview of a configured build uses that same API; Vite dev always uses the local `/api` proxy.
+
+The API or its reverse proxy must support credentialed CORS: allow the exact HTTPS site origins (not `*`), set `Access-Control-Allow-Credentials: true`, and respond to `OPTIONS` preflights on both chat routes allowing `POST` and `Content-Type`. Include CORS headers on error responses and expose `Retry-After` so the chat can honor rate limits. Keep the API session cookie `Secure`, `HttpOnly`, and host-only.
 
 ## Vite plugins
 

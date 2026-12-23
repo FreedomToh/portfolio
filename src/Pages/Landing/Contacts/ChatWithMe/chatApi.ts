@@ -13,6 +13,31 @@ export type Submission =
 export const historyKey = ["contact-chat", "history"] as const
 const pageSize = 100
 
+function resolveApiEndpoint() {
+    if (import.meta.env.DEV) return ""
+
+    const endpoint = import.meta.env.VITE_CHAT_API_ENDPOINT?.trim()
+    if (!endpoint) return undefined
+
+    try {
+        const url = new URL(endpoint)
+        // The client appends its own /api paths, so the endpoint must be an origin.
+        if (["http:", "https:"].includes(url.protocol) && url.href === `${url.origin}/`) {
+            return url.origin
+        }
+    } catch {
+        return undefined
+    }
+}
+
+const apiEndpoint = resolveApiEndpoint()
+export const isChatAvailable = apiEndpoint !== undefined
+
+function fetchChat(path: string, options: RequestInit) {
+    if (apiEndpoint === undefined) throw new Error("Chat is not configured for this site")
+    return fetch(`${apiEndpoint}${path}`, { ...options, credentials: "include" })
+}
+
 export class ChatApiError extends Error {
     constructor(
         readonly status: number,
@@ -46,7 +71,7 @@ export class ChatApiError extends Error {
 }
 
 async function readPage(after: number, signal: AbortSignal): Promise<HistoryEntry[]> {
-    const response = await fetch(`/api/messages?after=${after}`, { signal })
+    const response = await fetchChat(`/api/messages?after=${after}`, { signal })
     if (!response.ok) throw await ChatApiError.from(response)
     return response.json()
 }
@@ -77,7 +102,7 @@ export async function readHistory(previous: HistoryEntry[] | undefined, signal: 
 }
 
 export async function submitMessage({ kind, body }: Submission): Promise<Receipt> {
-    const response = await fetch(kind === "start" ? "/api/chats" : "/api/messages", {
+    const response = await fetchChat(kind === "start" ? "/api/chats" : "/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

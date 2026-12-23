@@ -5,8 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowRight } from "@/UI/svg/ArrowRight"
 import { BentoCard } from "../../BentoCard"
-import { ChatApiError, historyKey, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
+import { ChatApiError, historyKey, isChatAvailable, readHistory, submitMessage, type HistoryEntry } from "./chatApi"
 import styles from "./chatwithme.module.less"
+import cn from "classnames"
 
 const starters = [
     ["Discuss a project", "Hi Anton, I'd like to discuss a project."],
@@ -221,7 +222,7 @@ function LiveChatSurface({ heading }: { heading: string }) {
                 </button>
             </ChatHeader>
             <Separator className="bento-separator" />
-            <LiveChat />
+            {isChatAvailable ? <LiveChat /> : <p className={styles.notice}>Chat is unavailable on this site.</p>}
         </div>
     )
 }
@@ -229,15 +230,9 @@ function LiveChatSurface({ heading }: { heading: string }) {
 export const ChatWithMe = () => {
     const heading = useId()
     return (
-        <section className={`chat-tile ${import.meta.env.DEV ? "chat-tile-live" : ""}`} aria-labelledby={heading}>
-            <BentoCard className={`${styles.card} ${import.meta.env.DEV ? styles.live : ""}`}>
-                {import.meta.env.DEV ? <LiveChatSurface heading={heading} /> : (
-                    <>
-                        <ChatHeader heading={heading} />
-                        <Separator className="bento-separator" />
-                        <p className={styles.notice}>Chat is unavailable on this site.</p>
-                    </>
-                )}
+        <section className={`chat-tile chat-tile-live`} aria-labelledby={heading}>
+            <BentoCard className={cn(styles.car, styles.live)}>
+              <LiveChatSurface heading={heading} />
             </BentoCard>
         </section>
     )
